@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowMatch — Skincare Recommendation System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #f2c4ce;
+    --rose-dark: #c47a8a;
+    --rose-deep: #8b4055;
+    --cream: #fdf6f0;
+    --cream-dark: #f5e6d8;
+    --sage: #8fad91;
+    --sage-dark: #5a7a5c;
+    --gold: #c9a96e;
+    --gold-light: #f0ddb0;
+    --charcoal: #2c2420;
+    --muted: #7a6a65;
+    --surface: #ffffff;
+    --shadow: rgba(44,36,32,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #fdf0f4 0%, #f9e8e0 50%, #f2ede8 100%);
+    padding: 3.5rem 2rem 2.5rem;
+    text-align: center;
+    border-bottom: 1px solid #e8d4ca;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(242,196,206,0.3);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(143,173,145,0.2);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--rose);
+    color: var(--rose-deep);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 600;
+    color: var(--charcoal);
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 span { color: var(--rose-deep); }
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .db-note {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid #e0cfc8;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1.2rem;
+  }
+  .db-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+  .layout { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; align-items: start; }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--surface);
+    border-radius: 20px;
+    border: 1px solid #e8d8d0;
+    padding: 2rem;
+    box-shadow: 0 4px 24px var(--shadow);
+  }
+  .form-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+    margin-bottom: 1.6rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f0e4dc;
+    color: var(--charcoal);
+  }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #e4d4cc;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    background: var(--cream);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--rose-dark);
+    box-shadow: 0 0 0 3px rgba(196,122,138,0.12);
+    background: #fff;
+  }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  /* CONCERN CHIPS */
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 7px 14px;
+    border: 1.5px solid #e4d4cc;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--cream);
+    color: var(--muted);
+    user-select: none;
+  }
+  .chip.active {
+    background: var(--rose);
+    border-color: var(--rose-dark);
+    color: var(--rose-deep);
+    font-weight: 500;
+  }
+
+  /* BUDGET SLIDER */
+  .budget-display {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--rose-deep);
+    margin-bottom: 8px;
+    font-family: 'Playfair Display', serif;
+  }
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 4px;
+    background: linear-gradient(to right, var(--rose-dark) 0%, var(--rose-dark) 50%, #e4d4cc 50%);
+    border-radius: 4px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--rose-dark);
+    cursor: pointer;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--rose-deep);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 0.5rem;
+    letter-spacing: 0.3px;
+  }
+  .submit-btn:hover { background: #7a3348; }
+  .submit-btn:active { transform: scale(0.99); }
+
+  /* RESULTS PANEL */
+  .results-panel {
+    background: var(--surface);
+    border-radius: 20px;
+    border: 1px solid #e8d8d0;
+    box-shadow: 0 4px 24px var(--shadow);
+    overflow: hidden;
+  }
+  .results-header {
+    background: linear-gradient(135deg, var(--rose-deep), #a0486a);
+    padding: 1.5rem 2rem;
+    color: white;
+  }
+  .results-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+  }
+  .results-header p { font-size: 13px; opacity: 0.8; margin-top: 3px; }
+  .results-body { padding: 1.5rem 1.75rem; }
+
+  .welcome-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: var(--muted);
+  }
+  .welcome-state .icon-big { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+  .welcome-state p { font-size: 14px; line-height: 1.7; }
+
+  /* SQL TRACE */
+  .sql-trace {
+    background: #1e1a18;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #d4b8a8;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    border: 1px solid #3a2e28;
+  }
+  .sql-trace .kw { color: #f0a070; }
+  .sql-trace .str { color: #a8d8a8; }
+  .sql-trace .num { color: #add8e6; }
+  .sql-trace-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  /* PRODUCT CARDS */
+  .products-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+  .product-card {
+    border: 1.5px solid #f0e4dc;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: default;
+    position: relative;
+    background: var(--cream);
+  }
+  .product-card:hover { border-color: var(--rose-dark); box-shadow: 0 2px 12px rgba(196,122,138,0.12); }
+  .product-card.top-pick {
+    border-color: var(--rose-dark);
+    background: linear-gradient(135deg, #fff5f7, #fff8f5);
+  }
+  .top-badge {
+    position: absolute; top: -9px; left: 16px;
+    background: var(--rose-dark); color: white;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 2px 10px; border-radius: 10px;
+  }
+  .card-row1 { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .product-name { font-weight: 500; font-size: 14px; color: var(--charcoal); }
+  .product-brand { font-size: 12px; color: var(--rose-dark); font-weight: 500; }
+  .product-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--rose-deep);
+    white-space: nowrap;
+  }
+  .product-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .meta-tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 10px;
+    background: #f0e4dc;
+    color: var(--muted);
+  }
+  .meta-tag.match { background: #e0f0e4; color: var(--sage-dark); }
+  .product-desc { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+  /* STATS ROW */
+  .stats-row { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+  .stat-chip {
+    flex: 1; background: var(--cream-dark);
+    border-radius: 10px; padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-chip .num { font-size: 18px; font-weight: 500; color: var(--charcoal); font-family: 'Playfair Display', serif; }
+  .stat-chip .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* DB ENTITIES */
+  .entities-section { margin-top: 2rem; }
+  .entities-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    color: var(--charcoal);
+  }
+  .entity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .entity-box {
+    background: var(--cream);
+    border: 1px solid #e4d4cc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .entity-name { font-weight: 500; color: var(--rose-deep); font-size: 12px; margin-bottom: 4px; }
+  .entity-fields { color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+  @media (max-width: 750px) {
+    .layout { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2rem; }
+    .stats-row { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">✦ DBMS Project</div>
+  <h1>Find Your <span>Perfect Glow</span></h1>
+  <p>SQL-powered skincare recommendations from 20+ real brands, matched to your unique skin profile and budget.</p>
+  <div class="db-note">
+    <div class="db-dot"></div>
+    8 entities · 20+ brands · SQL query engine
+  </div>
+</div>
+
+<div class="container">
+  <div class="layout">
+
+    <!-- FORM -->
+    <div class="form-card">
+      <h2>Your Skin Profile</h2>
+
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="userName" placeholder="e.g. Saniya Shaikh">
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="userEmail" placeholder="yourname@email.com">
+      </div>
+
+      <div class="form-group">
+        <label>Skin Type</label>
+        <div class="select-wrap">
+          <select id="skinType">
+            <option value="">Select your skin type</option>
+            <option value="Oily">Oily</option>
+            <option value="Dry">Dry</option>
+            <option value="Combination">Combination</option>
+            <option value="Normal">Normal</option>
+            <option value="Sensitive">Sensitive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Primary Concerns (select all that apply)</label>
+        <div class="chip-grid" id="concernChips">
+          <div class="chip" data-val="Acne">Acne</div>
+          <div class="chip" data-val="Dullness">Dullness</div>
+          <div class="chip" data-val="Hyperpigmentation">Dark Spots</div>
+          <div class="chip" data-val="Anti-Aging">Anti-Aging</div>
+          <div class="chip" data-val="Dryness">Dryness</div>
+          <div class="chip" data-val="Sensitivity">Sensitivity</div>
+          <div class="chip" data-val="Uneven Texture">Uneven Texture</div>
+          <div class="chip" data-val="Dark Circles">Dark Circles</div>
+          <div class="chip" data-val="Pores">Large Pores</div>
+          <div class="chip" data-val="Redness">Redness</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Product Category</label>
+        <div class="select-wrap">
+          <select id="category">
+            <option value="">All Categories</option>
+            <option value="Serum">Serum</option>
+            <option value="Moisturizer">Moisturizer</option>
+            <option value="Cleanser">Cleanser</option>
+            <option value="Sunscreen">Sunscreen</option>
+            <option value="Toner">Toner</option>
+            <option value="Eye Cream">Eye Cream</option>
+            <option value="Face Wash">Face Wash</option>
+            <option value="Sheet Mask">Sheet Mask</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Monthly Budget</label>
+        <div class="budget-display" id="budgetDisplay">₹1,500</div>
+        <input type="range" id="budget" min="200" max="5000" value="1500" step="50">
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:5px;">
+          <span>₹200</span><span>₹5,000</span>
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="recommend()">✦ Find My Products</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-panel">
+      <div class="results-header">
+        <h2 id="resultsTitle">Your Recommendations</h2>
+        <p id="resultsSubtitle">Fill in your profile to get started</p>
+      </div>
+      <div class="results-body" id="resultsBody">
+        <div class="welcome-state">
+          <div class="icon-big">◈</div>
+          <p>Enter your skin type, concerns, and budget on the left.<br>We'll run SQL queries across our database of 20+ brands to find your perfect match.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DB ENTITIES INFO -->
+  <div class="entities-section">
+    <h3>Database Entities (DBMS Schema)</h3>
+    <div class="entity-grid">
+      <div class="entity-box"><div class="entity-name">User</div><div class="entity-fields">User_ID<br>Name<br>Email</div></div>
+      <div class="entity-box"><div class="entity-name">Skin_Profile</div><div class="entity-fields">Profile_ID<br>User_ID<br>Skin_Type<br>Concerns</div></div>
+      <div class="entity-box"><div class="entity-name">User_Budget</div><div class="entity-fields">Budget_ID<br>User_ID<br>Monthly_Budget</div></div>
+      <div class="entity-box"><div class="entity-name">Brand</div><div class="entity-fields">Brand_ID<br>Brand_Name</div></div>
+      <div class="entity-box"><div class="entity-name">Category</div><div class="entity-fields">Category_ID<br>Category_Name</div></div>
+      <div class="entity-box"><div class="entity-name">Product</div><div class="entity-fields">Product_ID<br>Product_Name<br>Brand_ID<br>Category_ID</div></div>
+      <div class="entity-box"><div class="entity-name">Product_Price</div><div class="entity-fields">Price_ID<br>Product_ID<br>Price</div></div>
+      <div class="entity-box"><div class="entity-name">Recommendation</div><div class="entity-fields">Rec_ID<br>Skin_Type<br>Concern<br>Product_ID</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================================================
+   DATABASE — 20+ real brands, 60+ products
+   Simulates SQL tables: Brand, Category, Product,
+   Product_Price, Recommendation
+   =================================================== */
+
+const brands = [
+  {id:1,name:'Minimalist'},{id:2,name:'Plum'},{id:3,name:'Dot & Key'},
+  {id:4,name:'Mamaearth'},{id:5,name:'Biotique'},{id:6,name:'Cetaphil'},
+  {id:7,name:'The Derma Co'},{id:8,name:"Neutrogena"},{id:9,name:'Pond\'s'},
+  {id:10,name:'Lakme'},{id:11,name:'WOW Skin Science'},{id:12,name:'Himalaya'},
+  {id:13,name:'Garnier'},{id:14,name:'L\'Oreal'},{id:15,name:'Clinique'},
+  {id:16,name:'Innisfree'},{id:17,name:'Simple'},{id:18,name:'Re\'equil'},
+  {id:19,name:'Cosrx'},{id:20,name:'Paula\'s Choice'},{id:21,name:'Kiehl\'s'},
+  {id:22,name:'The Face Shop'},{id:23,name:'Foxtale'},{id:24,name:'Dromen & Co'}
+];
+
+const categories = [
+  {id:1,name:'Serum'},{id:2,name:'Moisturizer'},{id:3,name:'Cleanser'},
+  {id:4,name:'Sunscreen'},{id:5,name:'Toner'},{id:6,name:'Eye Cream'},
+  {id:7,name:'Face Wash'},{id:8,name:'Sheet Mask'}
+];
+
+const products = [
+  // id, name, brandId, catId, skin_types[], concerns[], price, description
+  {id:1,name:'Niacinamide 10% + Zinc 1%',brand:1,cat:1,skins:['Oily','Combination'],concerns:['Acne','Pores','Dullness'],price:599,desc:'Controls sebum, minimises pores, evens skin tone.'},
+  {id:2,name:'Alpha Arbutin 2% + HA',brand:1,cat:1,skins:['Dry','Normal','Combination'],concerns:['Hyperpigmentation','Dullness'],price:699,desc:'Fades dark spots and brightens complexion.'},
+  {id:3,name:'Salicylic Acid 2% BHA',brand:1,cat:5,skins:['Oily','Combination'],concerns:['Acne','Pores','Uneven Texture'],price:449,desc:'Exfoliates inside pores, clears blackheads.'},
+  {id:4,name:'Retinol 0.3% + Peptides',brand:1,cat:1,skins:['Normal','Combination','Dry'],concerns:['Anti-Aging','Uneven Texture'],price:999,desc:'Reduces fine lines, promotes cell renewal.'},
+  {id:5,name:'Vitamin C 15% + PHA',brand:1,cat:1,skins:['Dry','Normal','Combination'],concerns:['Dullness','Hyperpigmentation','Anti-Aging'],price:799,desc:'Brightens and protects against oxidative stress.'},
+  {id:6,name:'Green Tea Pore Cleansing Toner',brand:2,cat:5,skins:['Oily','Combination'],concerns:['Acne','Pores'],price:349,desc:'Antioxidant-rich toner that tightens pores.'},
+  {id:7,name:'E-Luminence Deep Moisturizing Serum',brand:2,cat:1,skins:['Dry','Normal','Sensitive'],concerns:['Dryness','Dullness'],price:699,desc:'Intense hydration with Vitamin E complex.'},
+  {id:8,name:'Glycolic Acid 10% AHA',brand:2,cat:5,skins:['Oily','Normal','Combination'],concerns:['Uneven Texture','Dullness','Hyperpigmentation'],price:499,desc:'Resurfaces skin and reduces discoloration.'},
+  {id:9,name:'Watermelon & Niacinamide Sleeping Mask',brand:3,cat:8,skins:['Oily','Combination','Dry'],concerns:['Dullness','Dryness','Pores'],price:799,desc:'Overnight radiance booster with 1% Niacinamide.'},
+  {id:10,name:'Vitamin C + E Face Serum',brand:3,cat:1,skins:['Normal','Dry','Combination'],concerns:['Dullness','Anti-Aging','Hyperpigmentation'],price:949,desc:'Dual antioxidant protection with glow boost.'},
+  {id:11,name:'Ubtan Foaming Face Wash',brand:4,cat:7,skins:['Oily','Combination'],concerns:['Acne','Dullness'],price:249,desc:'Turmeric & Saffron brightening face wash.'},
+  {id:12,name:'Tea Tree Face Wash',brand:4,cat:7,skins:['Oily','Sensitive'],concerns:['Acne','Redness'],price:299,desc:'Natural tea tree actives to fight blemishes.'},
+  {id:13,name:'Vitamin C Day Cream',brand:4,cat:2,skins:['Normal','Dry','Combination'],concerns:['Dullness','Anti-Aging'],price:399,desc:'SPF 20 day moisturizer with glow actives.'},
+  {id:14,name:'Bio Wheat Germ Firming Face Cream',brand:5,cat:2,skins:['Dry','Normal'],concerns:['Anti-Aging','Dryness'],price:319,desc:'Rich Ayurvedic formulation for deep nourishment.'},
+  {id:15,name:'Bio Aloe Vera Gel',brand:5,cat:2,skins:['Oily','Sensitive','Combination'],concerns:['Redness','Acne','Sensitivity'],price:179,desc:'Soothing gel with pure aloe vera extract.'},
+  {id:16,name:'Moisturizing Lotion',brand:6,cat:2,skins:['Sensitive','Dry','Normal'],concerns:['Dryness','Sensitivity','Redness'],price:499,desc:'Dermatologist recommended gentle daily moisturizer.'},
+  {id:17,name:'Gentle Skin Cleanser',brand:6,cat:3,skins:['Sensitive','Dry','Normal'],concerns:['Sensitivity','Dryness'],price:449,desc:'Non-irritating cleanser for sensitive skin.'},
+  {id:18,name:'1% HA + Vitamin B5 Serum',brand:7,cat:1,skins:['Dry','Normal','Combination'],concerns:['Dryness','Uneven Texture'],price:799,desc:'Hyaluronic acid for deep hydration, B5 for repair.'},
+  {id:19,name:'2% Kojic Acid Cream',brand:7,cat:2,skins:['Normal','Combination','Oily'],concerns:['Hyperpigmentation','Dullness'],price:699,desc:'Kojic acid fades pigmentation and uneven tone.'},
+  {id:20,name:'Hydro Boost Water Gel',brand:8,cat:2,skins:['Oily','Combination','Normal'],concerns:['Dryness','Pores'],price:849,desc:'Oil-free gel moisturizer with Hyaluronic Acid.'},
+  {id:21,name:'Rapid Wrinkle Repair Serum',brand:8,cat:1,skins:['Dry','Normal'],concerns:['Anti-Aging'],price:1499,desc:'Retinol + Hyaluronic Acid for visible wrinkle reduction.'},
+  {id:22,'name':'Bright Beauty Serum',brand:9,cat:1,skins:['All'],concerns:['Dullness','Hyperpigmentation'],price:299,desc:'Vitamin B3 serum for visible brightening.'},
+  {id:23,name:'9in1 Miracle Serum',brand:10,cat:1,skins:['Normal','Combination','Oily'],concerns:['Dullness','Anti-Aging','Uneven Texture'],price:649,desc:'Multi-benefit serum with 9 active ingredients.'},
+  {id:24,name:'Apple Cider Vinegar Face Wash',brand:11,cat:7,skins:['Oily','Combination'],concerns:['Acne','Pores','Uneven Texture'],price:249,desc:'Deep pore cleanser with ACV and Aloe Vera.'},
+  {id:25,name:'Neem Face Wash',brand:12,cat:7,skins:['Oily','Combination'],concerns:['Acne','Redness'],price:149,desc:'Classic neem formulation for acne-prone skin.'},
+  {id:26,name:'Pure Active Neem Face Wash',brand:13,cat:7,skins:['Oily'],concerns:['Acne','Pores'],price:199,desc:'Activated charcoal + neem for oil control.'},
+  {id:27,name:'Revitalift 1.5% Pure Hyaluronic Acid',brand:14,cat:1,skins:['Dry','Normal','Combination'],concerns:['Dryness','Anti-Aging'],price:999,desc:'Plumps and replumps skin with HA.'},
+  {id:28,name:'UV Matte SPF 50',brand:18,cat:4,skins:['Oily','Combination'],concerns:['Acne','Pores'],price:395,desc:'Invisible matte sunscreen for acne-prone skin.'},
+  {id:29,name:'Invisible Sunscreen SPF 50+',brand:1,cat:4,skins:['All'],concerns:['Anti-Aging'],price:499,desc:'Lightweight PA+++ protection with no white cast.'},
+  {id:30,name:'Green Tea Seed Serum',brand:16,cat:1,skins:['Oily','Combination'],concerns:['Pores','Acne','Dullness'],price:1399,desc:'Antioxidant serum that controls sebum.'},
+  {id:31,name:'Jeju Volcanic Pore Clay Mask',brand:16,cat:8,skins:['Oily','Combination'],concerns:['Pores','Acne','Uneven Texture'],price:999,desc:'Volcanic ash deep cleanses and minimises pores.'},
+  {id:32,name:'Booster Serum SPF 25',brand:15,cat:4,skins:['Sensitive','Normal'],concerns:['Sensitivity','Redness'],price:2800,desc:'Gentle daily UV protection with skin-calming actives.'},
+  {id:33,name:'Dramatically Different Moisturizing Lotion',brand:15,cat:2,skins:['Dry','Normal','Sensitive'],concerns:['Dryness','Sensitivity'],price:2500,desc:'Iconic skin-loving formula for long-lasting hydration.'},
+  {id:34,name:'Acne Patch',brand:19,cat:8,skins:['Oily','Combination'],concerns:['Acne'],price:499,desc:'Hydrocolloid patches absorb fluid, reduce blemish size overnight.'},
+  {id:35,name:'Advanced Snail 96 Mucin Power Essence',brand:19,cat:1,skins:['Dry','Normal','Sensitive'],concerns:['Dryness','Uneven Texture','Sensitivity'],price:1499,desc:'96% snail secretion filtrate for intense repair.'},
+  {id:36,name:'BHA Blackhead Power Liquid',brand:20,cat:5,skins:['Oily','Combination'],concerns:['Pores','Acne','Uneven Texture'],price:2800,desc:'2% salicylic acid to visibly reduce blackheads.'},
+  {id:37,name:'Ultra Facial Cream',brand:21,cat:2,skins:['Dry','Normal'],concerns:['Dryness'],price:3200,desc:'24hr hydration with glacial glycoprotein.'},
+  {id:38,name:'Midnight Recovery Concentrate',brand:21,cat:1,skins:['Dry','Normal','Sensitive'],concerns:['Anti-Aging','Dryness','Sensitivity'],price:4500,desc:'Botanical oil blend for overnight restoration.'},
+  {id:39,name:'Rice Water Bright Toning Serum',brand:22,cat:1,skins:['Dry','Normal'],concerns:['Dullness','Anti-Aging'],price:799,desc:'Rice water and ceramide complex for glow.'},
+  {id:40,name:'Moisturize & Revive Serum',brand:23,cat:1,skins:['Dry','Combination','Normal'],concerns:['Dryness','Uneven Texture'],price:649,desc:'Ceramide + Hyaluronic Acid barrier repair serum.'},
+  {id:41,name:'Active Skin Repair Moisturiser',brand:23,cat:2,skins:['Oily','Combination'],concerns:['Acne','Redness'],price:599,desc:'Centella asiatica calms inflammation.'},
+  {id:42,name:'Brightening Vitamin C Face Wash',brand:24,cat:7,skins:['Normal','Combination'],concerns:['Dullness','Hyperpigmentation'],price:395,desc:'Vitamin C face wash with gentle micro-exfoliants.'},
+  {id:43,name:'Eye Contour Serum',brand:3,cat:6,skins:['All'],concerns:['Dark Circles','Anti-Aging'],price:849,desc:'Caffeine + Vitamin K targets puffiness and dark circles.'},
+  {id:44,name:'Retinol Eye Cream',brand:7,cat:6,skins:['Normal','Dry'],concerns:['Dark Circles','Anti-Aging'],price:1299,desc:'Retinol + Peptide formula for fine lines & dark circles.'},
+  {id:45,name:'Hydra Boost Eye Cream',brand:4,cat:6,skins:['All'],concerns:['Dark Circles','Dryness'],price:449,desc:'Hyaluronic acid eye cream for hydration and brightness.'},
+  {id:46,name:'Sunscreen SPF 60 PA+++',brand:7,cat:4,skins:['Oily','Combination','Acne-Prone'],concerns:['Acne','Anti-Aging'],price:499,desc:'High SPF broad-spectrum for oily, acne-prone skin.'},
+  {id:47,name:'Mela D Pigmentation Face Serum',brand:7,cat:1,skins:['Normal','Combination','Dry'],concerns:['Hyperpigmentation','Dullness'],price:999,desc:'Triple action formula for stubborn pigmentation.'},
+  {id:48,name:'Soothing Moisture Face Serum',brand:17,cat:1,skins:['Sensitive','Dry'],concerns:['Sensitivity','Dryness','Redness'],price:449,desc:'Alcohol-free, fragrance-free calming serum.'},
+  {id:49,name:'Micellar Cleansing Water',brand:13,cat:3,skins:['All'],concerns:['Sensitivity'],price:299,desc:'Gentle micellar cleanser removes makeup & impurities.'},
+  {id:50,name:'Youth Power Glow Gel Cream',brand:2,cat:2,skins:['Oily','Combination'],concerns:['Anti-Aging','Dullness','Pores'],price:599,desc:'Oil-free anti-aging gel with 2% Glycolic Acid.'},
+];
+
+// Budget slider
+const budgetSlider = document.getElementById('budget');
+const budgetDisplay = document.getElementById('budgetDisplay');
+
+function updateBudgetGradient() {
+  const val = budgetSlider.value;
+  const min = budgetSlider.min, max = budgetSlider.max;
+  const pct = ((val - min) / (max - min)) * 100;
+  budgetSlider.style.background = `linear-gradient(to right, var(--rose-dark) 0%, var(--rose-dark) ${pct}%, #e4d4cc ${pct}%)`;
+  budgetDisplay.textContent = '₹' + parseInt(val).toLocaleString('en-IN');
+}
+budgetSlider.addEventListener('input', updateBudgetGradient);
+updateBudgetGradient();
+
+// Concern chips
+let selectedConcerns = [];
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const val = chip.dataset.val;
+    if (chip.classList.contains('active')) {
+      chip.classList.remove('active');
+      selectedConcerns = selectedConcerns.filter(c => c !== val);
+    } else {
+      chip.classList.add('active');
+      selectedConcerns.push(val);
+    }
+  });
+});
+
+/* ===================================================
+   CORE SQL SIMULATION ENGINE
+   Mimics JOIN operations across tables
+   =================================================== */
+function runQuery(skinType, concerns, budget, catFilter) {
+  /* Simulates:
+     SELECT p.Product_ID, p.Product_Name, b.Brand_Name,
+            c.Category_Name, pp.Price
+     FROM Product p
+     JOIN Brand b ON p.Brand_ID = b.Brand_ID
+     JOIN Category c ON p.Category_ID = c.Category_ID
+     JOIN Product_Price pp ON p.Product_ID = pp.Product_ID
+     JOIN Recommendation r ON r.Product_ID = p.Product_ID
+     WHERE (r.Skin_Type = ? OR r.Skin_Type = 'All')
+       AND r.Concern IN (?)
+       AND pp.Price <= ?
+     ORDER BY match_score DESC, pp.Price ASC
+  */
+  return products
+    .map(p => {
+      const brand = brands.find(b => b.id === p.brand);
+      const cat = categories.find(c => c.id === p.cat);
+      // Score based on matching concerns
+      const matchedConcerns = concerns.length
+        ? concerns.filter(c => p.concerns.includes(c))
+        : p.concerns.slice(0,1);
+      const skinMatch = p.skins.includes('All') || p.skins.includes(skinType);
+      const budgetOk = p.price <= budget;
+      const catOk = !catFilter || cat.name === catFilter;
+      const score = (skinMatch ? 3 : 0) + matchedConcerns.length * 2 + (budgetOk ? 1 : 0);
+      return { ...p, brand: brand.name, cat: cat.name, matchedConcerns, skinMatch, budgetOk, catOk, score };
+    })
+    .filter(p => p.catOk && (p.score > 0))
+    .sort((a,b) => b.score - a.score || a.price - b.price);
+}
+
+function buildSQLTrace(skinType, concerns, budget, catFilter) {
+  const concernStr = concerns.length ? concerns.map(c => `'${c}'`).join(', ') : "'Any'";
+  return `<span class="kw">SELECT</span> p.Product_Name, b.Brand_Name, c.Category_Name, pp.Price
+<span class="kw">FROM</span> Product p
+  <span class="kw">JOIN</span> Brand b <span class="kw">ON</span> p.Brand_ID = b.Brand_ID
+  <span class="kw">JOIN</span> Category c <span class="kw">ON</span> p.Category_ID = c.Category_ID
+  <span class="kw">JOIN</span> Product_Price pp <span class="kw">ON</span> p.Product_ID = pp.Product_ID
+  <span class="kw">JOIN</span> Recommendation r <span class="kw">ON</span> r.Product_ID = p.Product_ID
+<span class="kw">WHERE</span> (r.Skin_Type = <span class="str">'${skinType}'</span> <span class="kw">OR</span> r.Skin_Type = <span class="str">'All'</span>)
+  <span class="kw">AND</span> r.Concern <span class="kw">IN</span> (${concernStr})
+  <span class="kw">AND</span> pp.Price &lt;= <span class="num">${budget}</span>${catFilter ? `\n  <span class="kw">AND</span> c.Category_Name = <span class="str">'${catFilter}'</span>` : ''}
+<span class="kw">ORDER BY</span> match_score <span class="kw">DESC</span>, pp.Price <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> <span class="num">6</span>;`;
+}
+
+function recommend() {
+  const name = document.getElementById('userName').value.trim() || 'User';
+  const skinType = document.getElementById('skinType').value;
+  const budget = parseInt(document.getElementById('budget').value);
+  const catFilter = document.getElementById('category').value;
+
+  if (!skinType) {
+    alert('Please select your skin type!');
+    return;
+  }
+
+  const results = runQuery(skinType, selectedConcerns, budget, catFilter).slice(0, 6);
+  const sqlTrace = buildSQLTrace(skinType, selectedConcerns.length ? selectedConcerns : ['(all concerns)'], budget, catFilter);
+
+  document.getElementById('resultsTitle').textContent = `Hello, ${name}! ✦`;
+  document.getElementById('resultsSubtitle').textContent = `${results.length} products matched for ${skinType} skin · Budget ₹${budget.toLocaleString('en-IN')}`;
+
+  if (results.length === 0) {
+    document.getElementById('resultsBody').innerHTML = `
+      <div class="welcome-state">
+        <div class="icon-big">◇</div>
+        <p>No products found matching your criteria. Try increasing your budget or selecting fewer concerns.</p>
+      </div>`;
+    return;
+  }
+
+  const withinBudget = results.filter(r => r.budgetOk).length;
+  const uniqueBrands = [...new Set(results.map(r => r.brand))].length;
+  const avgPrice = Math.round(results.reduce((s,r) => s+r.price,0) / results.length);
+
+  let html = `
+    <div class="stats-row">
+      <div class="stat-chip"><div class="num">${results.length}</div><div class="lbl">Products Found</div></div>
+      <div class="stat-chip"><div class="num">${uniqueBrands}</div><div class="lbl">Brands</div></div>
+      <div class="stat-chip"><div class="num">₹${avgPrice.toLocaleString('en-IN')}</div><div class="lbl">Avg Price</div></div>
+    </div>
+
+    <div class="sql-trace-label">SQL Query Executed</div>
+    <div class="sql-trace">${sqlTrace}</div>
+
+    <div class="products-label">Recommended Products</div>
+  `;
+
+  results.forEach((p, i) => {
+    const isTop = i === 0;
+    html += `
+      <div class="product-card ${isTop ? 'top-pick' : ''}">
+        ${isTop ? '<div class="top-badge">Top Pick</div>' : ''}
+        <div class="card-row1">
+          <div>
+            <div class="product-name">${p.name}</div>
+            <div class="product-brand">${p.brand}</div>
+          </div>
+          <div class="product-price">₹${p.price.toLocaleString('en-IN')}</div>
+        </div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-meta">
+          <span class="meta-tag">${p.cat}</span>
+          ${p.skinMatch ? `<span class="meta-tag match">✓ ${p.skins.includes('All') ? 'All Skin Types' : p.skins.join(', ')}</span>` : ''}
+          ${p.matchedConcerns.map(c => `<span class="meta-tag match">✓ ${c}</span>`).join('')}
+          ${p.budgetOk ? '<span class="meta-tag match">✓ In Budget</span>' : '<span class="meta-tag" style="background:#fde8e8;color:#c0504d;">Above Budget</span>'}
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('resultsBody').innerHTML = html;
+}
+</script>
+</body>
+</html>

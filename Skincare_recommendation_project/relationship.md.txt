@@ -1,0 +1,56 @@
+# Entity Relationships
+
+## Entities
+
+### User
+- User_ID
+- Name
+- Email
+
+### Skin_Profile
+- Profile_ID
+- User_ID
+- Skin_Type
+- Concerns
+
+### User_Budget
+- Budget_ID
+- User_ID
+- Monthly_Budget
+
+### Brand
+- Brand_ID
+- Brand_Name
+
+### Category
+- Category_ID
+- Category_Name
+
+### Product
+- Product_ID
+- Product_Name
+- Brand_ID
+- Category_ID
+
+### Product_Price
+- Price_ID
+- Product_ID
+- Price
+
+### Recommendation
+- Rec_ID
+- Skin_Type
+- Concern
+- Product_ID
+
+---
+
+# Relationships
+
+- User Sets → User_Budget (1:1)
+- User Has → Skin_Profile (1:1)
+- User Selects → Product (1:N)
+- Product Made By → Brand (N:1)
+- Product Belongs To → Category (N:1)
+- Product Has Price → Product_Price (1:1)
+- Recommendation Suggests → Product (N:1)

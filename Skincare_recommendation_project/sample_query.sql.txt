@@ -1,0 +1,56 @@
+-- Products for oily skin under budget
+
+SELECT p.Product_Name, b.Brand_Name, pp.Price
+FROM Product p
+JOIN Brand b ON p.Brand_ID = b.Brand_ID
+JOIN Product_Price pp ON p.Product_ID = pp.Product_ID
+JOIN Recommendation r ON r.Product_ID = p.Product_ID
+WHERE r.Skin_Type = 'Oily'
+AND pp.Price <= 1000;
+
+----------------------------------------------------
+
+-- Products for acne concerns
+
+SELECT p.Product_Name, c.Category_Name
+FROM Product p
+JOIN Category c ON p.Category_ID = c.Category_ID
+JOIN Recommendation r ON r.Product_ID = p.Product_ID
+WHERE r.Concern = 'Acne';
+
+----------------------------------------------------
+
+-- Average product price
+
+SELECT AVG(Price) AS Average_Price
+FROM Product_Price;
+
+----------------------------------------------------
+
+-- Count total products per brand
+
+SELECT b.Brand_Name, COUNT(p.Product_ID) AS Total_Products
+FROM Brand b
+JOIN Product p ON b.Brand_ID = p.Brand_ID
+GROUP BY b.Brand_Name;
+
+----------------------------------------------------
+
+-- Products in Serum category
+
+SELECT p.Product_Name, b.Brand_Name
+FROM Product p
+JOIN Brand b ON p.Brand_ID = b.Brand_ID
+JOIN Category c ON p.Category_ID = c.Category_ID
+WHERE c.Category_Name = 'Serum';
+
+----------------------------------------------------
+
+-- Products for Dry skin and Anti-Aging concern
+
+SELECT p.Product_Name, pp.Price
+FROM Product p
+JOIN Product_Price pp ON p.Product_ID = pp.Product_ID
+JOIN Recommendation r ON r.Product_ID = p.Product_ID
+WHERE r.Skin_Type = 'Dry'
+AND r.Concern = 'Anti-Aging';
